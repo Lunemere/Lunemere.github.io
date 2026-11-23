@@ -1,6 +1,6 @@
 +++
 date = '2026-11-22T20:58:54-05:00'
-draft = true
+draft = false
 title = '训练'
 tags = ["Novel"]
 categories = ["杂记"]
