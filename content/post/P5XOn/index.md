@@ -2,7 +2,7 @@
 date = '2026-11-16T08:41:08-05:00'
 draft = false
 title = '北航计组 P5X 上机经验'
-ags = ["verilog", "P5X"]
+tags = ["verilog", "P5X"]
 categories = ["CO"]
 math = true
 +++
