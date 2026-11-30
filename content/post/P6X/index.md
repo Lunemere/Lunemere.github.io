@@ -1,6 +1,6 @@
 +++
 date = '2026-11-30T08:11:15-05:00'
-draft = true
+draft = false
 title = '北航计组 P6X 暴论'
 tags = ["verilog", "P6X"]
 categories = ["CO"]
