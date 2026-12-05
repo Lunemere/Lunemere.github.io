@@ -567,3 +567,33 @@ main > header.tax-header {
 @media (max-width: 640px) {
   .site-brand-title { font-size: 0.95rem; }
 }
+
+/* ===== VerCount 访问统计 ===== */
+.vercount-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.vercount-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-top: 0.65rem;
+  background: var(--text-panel-bg);
+  padding: 0.25em 0.9em;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.vercount-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  vertical-align: middle;
+}
+.vercount-pill .icon,
+.vercount-inline .icon {
+  display: inline-flex;
+  align-items: center;
+}

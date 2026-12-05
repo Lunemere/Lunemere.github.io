@@ -1,6 +1,6 @@
 +++
-date = '2026-11-14T00:16:18-05:00'
-draft = true
+date = '2026-12-05T00:16:18-05:00'
+draft = false
 title = '十八届CMC回顾'
 tags = ["review"]
 categories = ["CMC"]

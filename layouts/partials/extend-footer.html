@@ -1,3 +1,18 @@
+{{- /* VerCount 全站访问统计（总访客数 UV + 总浏览量 PV） */ -}}
+<div class="vercount-footer text-xs text-neutral-500 dark:text-neutral-400">
+  <span id="vercount_container_site_uv" style="display:none">
+    <span class="vercount-pill">
+      {{ partial "icon.html" "users" }}
+      <span>总访客 <span id="vercount_value_site_uv"></span> 人</span>
+    </span>
+  </span>
+  <span id="vercount_container_site_pv" style="display:none">
+    <span class="vercount-pill">
+      {{ partial "icon.html" "eye" }}
+      <span>总浏览 <span id="vercount_value_site_pv"></span> 次</span>
+    </span>
+  </span>
+</div>
 {{- /* 往下滑时背景逐渐变淡：滚动 0→400px，蒙层透明度 0→1 */ -}}
 <script>
   (function () {
@@ -15,3 +30,5 @@
 {{- /* 花哨效果：花瓣、卡片动效、打字机、鼠标特效（assets/js/fancy.js） */ -}}
 {{- $fancy := resources.Get "js/fancy.js" | resources.Minify | resources.Fingerprint "sha512" }}
 <script defer src="{{ $fancy.RelPermalink }}" integrity="{{ $fancy.Data.Integrity }}"></script>
+{{- /* VerCount 访问统计脚本 */ -}}
+<script defer src="https://events.vercount.one/js"></script>
