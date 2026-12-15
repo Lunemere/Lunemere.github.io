@@ -55,7 +55,16 @@
       ctx.restore();
     }
     var count = function () { return Math.round(Math.min(60, Math.max(18, W / 28))); };
+    var rafId = null;
+    function start() {
+      if (rafId === null && !document.hidden) rafId = requestAnimationFrame(tick);
+    }
+    function stop() {
+      if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    }
     function tick() {
+      rafId = null;
+      if (document.hidden) return;
       ctx.clearRect(0, 0, W, H);
       var n = count();
       while (list.length < n) list.push(make(list.length < n / 2));
@@ -70,12 +79,12 @@
         if (p.y > H + 20 || p.x < -30 || p.x > W + 30) list[i] = make(false);
         drawPetal(p);
       }
-      if (!document.hidden) requestAnimationFrame(tick);
+      start();
     }
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) requestAnimationFrame(tick); });
+    document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
     window.addEventListener("resize", resize);
     resize();
-    requestAnimationFrame(tick);
+    start();
   })();
 
   /* ---------- 2. 卡片：滚动入场 + 3D 倾斜 + 光泽 ---------- */
