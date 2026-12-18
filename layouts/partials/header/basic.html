@@ -2,11 +2,11 @@
   <a href="{{ "" | relLangURL }}" class="site-brand">
     <span class="site-brand-title">{{ .Site.Title | markdownify }}</span>
   </a>
-  <div class="flex items-center ms-auto">
-    <div class="hidden md:flex">
+  <div class="header-actions flex items-center ms-auto">
+    <div class="header-desktop">
       {{ partial "header/components/desktop-menu.html" . }}
     </div>
-    <div class="flex md:hidden">
+    <div class="header-mobile">
       {{ partial "header/components/mobile-menu.html" . }}
     </div>
   </div>
@@ -18,7 +18,7 @@
       class="main-menu flex pb-3 flex-col items-end justify-between md:justify-start space-x-3 {{ if .Site.Params.Logo }}
         -mt-[15px]
       {{ end }}">
-      <div class="hidden md:flex items-center space-x-5">
+      <div class="header-desktop items-center space-x-5">
         {{ range .Site.Menus.subnavigation }}
           <a
             href="{{ .URL }}"
@@ -48,9 +48,10 @@
       if (!mainmenu) return;
 
       var path = window.location.pathname;
-      var links = mainmenu.querySelectorAll('a[href="' + path + '"]');
+      var links = mainmenu.querySelectorAll('nav a[href="' + path + '"]');
 
       links.forEach(function (link) {
+        link.classList.add("is-active");
         var targets = link.querySelectorAll("span");
         targets.forEach(function (el) {
           el.classList.add("active");

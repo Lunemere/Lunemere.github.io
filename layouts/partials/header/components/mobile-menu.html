@@ -1,0 +1,178 @@
+{{ $hasMenu := or .Site.Menus.main .Site.Menus.subnavigation .Site.Params.enableA11y }}
+<div class="mobile-header-row">
+  {{ if $hasMenu }}
+    <input type="checkbox" id="mobile-menu-toggle" autocomplete="off" class="hidden">
+  {{ end }}
+
+  <div class="mobile-pill-bar">
+    {{ if hugo.IsMultilingual }}
+      {{ partial "header/components/translations.html" . }}
+    {{ end }}
+
+    {{ if .Site.Params.footer.showAppearanceSwitcher | default false }}
+      <button
+        id="appearance-switcher-mobile"
+        type="button"
+        aria-label="{{ i18n "footer.dark_appearance" }}"
+        title="{{ i18n "footer.dark_appearance" }}"
+        class="mobile-icon-btn bf-icon-color-hover">
+        <span class="mobile-icon-glyph mobile-theme-light">
+          {{ partial "icon.html" "moon" }}
+        </span>
+        <span class="mobile-icon-glyph mobile-theme-dark">
+          {{ partial "icon.html" "sun" }}
+        </span>
+      </button>
+    {{ end }}
+
+    {{ if .Site.Params.enableSearch | default false }}
+      <button
+        id="search-button-mobile"
+        type="button"
+        aria-label="{{ i18n "search.open_button_title" }}"
+        title="{{ i18n "search.open_button_title" }}"
+        class="mobile-icon-btn bf-icon-color-hover">
+        <span class="mobile-icon-glyph">
+          {{ partial "icon.html" "search" }}
+        </span>
+      </button>
+    {{ end }}
+
+    {{ if $hasMenu }}
+      <label
+        for="mobile-menu-toggle"
+        tabindex="0"
+        role="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu-dialog"
+        aria-label="{{ i18n "nav.main_menu" }}"
+        class="mobile-icon-btn mobile-toggle-btn bf-icon-color-hover">
+        <span class="mobile-icon-glyph mobile-icon-bars">
+          {{ partial "icon.html" "bars" }}
+        </span>
+        <span class="mobile-icon-glyph mobile-icon-close">
+          {{ partial "icon.html" "xmark" }}
+        </span>
+      </label>
+    {{ end }}
+  </div>
+
+  {{ if $hasMenu }}
+    <div
+      id="mobile-menu-dialog"
+      role="dialog"
+      aria-modal="false"
+      aria-label="{{ i18n "nav.main_menu" }}"
+      class="mobile-menu-style-dropdown mobile-menu-popover {{ if site.Params.enableStyledScrollbar | default true }}bf-scrollbar{{ end }}">
+      <nav aria-label="{{ i18n "nav.mobile_menu" }}" class="mobile-menu-nav">
+        {{ range .Site.Menus.main }}
+          {{ $isExternal := or (strings.HasPrefix .URL "http:") (strings.HasPrefix .URL "https:") }}
+          {{ $isIconOnly := and (not .Name) .Pre }}
+          {{ $fallbackLabel := .Title | default (cond (eq (lower .Identifier) "github") "GitHub" (.Identifier | default .Pre | humanize)) }}
+          {{ $submenuId := printf "mobile-submenu-%s" (.Identifier | default .Name | anchorize) }}
+
+          {{ if $isIconOnly }}
+            <div class="mobile-menu-divider" role="separator"></div>
+          {{ end }}
+
+          <div class="mobile-menu-entry">
+            <div class="mobile-menu-item-row">
+              <a
+                href="{{ .URL }}"
+                {{ with or .Name $fallbackLabel }}aria-label="{{ . }}"{{ end }}
+                {{ if $isExternal }}target="_blank" rel="noopener noreferrer"{{ end }}
+                class="mobile-nav-link">
+                {{ if .Pre }}
+                  <span class="mobile-nav-icon">
+                    {{ partial "icon.html" .Pre }}
+                  </span>
+                {{ end }}
+                <span class="mobile-nav-label" {{ with .Title }}title="{{ . }}"{{ end }}>
+                  {{ if .Name }}{{ .Name | markdownify }}{{ else }}{{ $fallbackLabel }}{{ end }}
+                </span>
+                {{ if $isExternal }}
+                  <span class="mobile-nav-ext" aria-hidden="true">↗</span>
+                {{ end }}
+              </a>
+              {{ if .HasChildren }}
+                <label
+                  for="{{ $submenuId }}"
+                  tabindex="0"
+                  role="button"
+                  aria-expanded="true"
+                  aria-label="{{ i18n "nav.toggle_submenu" }}"
+                  class="mobile-submenu-toggle bf-icon-color-hover">
+                  {{ partial "icon.html" "chevron-down" }}
+                </label>
+              {{ end }}
+            </div>
+
+            {{ if .HasChildren }}
+              <input checked type="checkbox" id="{{ $submenuId }}" autocomplete="off" class="hidden mobile-submenu-check">
+              <div class="mobile-submenu-children">
+                {{ range .Children }}
+                  {{ $childExt := or (strings.HasPrefix .URL "http:") (strings.HasPrefix .URL "https:") }}
+                  <a
+                    href="{{ .URL }}"
+                    {{ with or .Name .Pre }}aria-label="{{ . }}"{{ end }}
+                    {{ if $childExt }}target="_blank" rel="noopener noreferrer"{{ end }}
+                    class="mobile-nav-link mobile-nav-sublink">
+                    {{ if .Pre }}
+                      <span class="mobile-nav-icon">
+                        {{ partial "icon.html" .Pre }}
+                      </span>
+                    {{ end }}
+                    <span class="mobile-nav-label" {{ with .Title }}title="{{ . }}"{{ end }}>
+                      {{ .Name | markdownify }}
+                    </span>
+                    {{ if $childExt }}
+                      <span class="mobile-nav-ext" aria-hidden="true">↗</span>
+                    {{ end }}
+                  </a>
+                {{ end }}
+              </div>
+            {{ end }}
+          </div>
+        {{ end }}
+
+        {{ if .Site.Menus.subnavigation }}
+          <div class="mobile-menu-divider" role="separator"></div>
+          <div class="mobile-subnav-wrap">
+            {{ range .Site.Menus.subnavigation }}
+              <a
+                href="{{ .URL }}"
+                {{ with or .Name .Pre }}aria-label="{{ . }}"{{ end }}
+                class="mobile-subnav-chip bf-icon-color-hover">
+                {{ if .Pre }}
+                  <span class="mobile-nav-icon">{{ partial "icon.html" .Pre }}</span>
+                {{ end }}
+                <span {{ with .Title }}title="{{ . }}"{{ end }}>{{ .Name | markdownify }}</span>
+              </a>
+            {{ end }}
+          </div>
+        {{ end }}
+
+        {{ if .Site.Params.enableA11y | default false }}
+          <div class="mobile-menu-divider" role="separator"></div>
+          <div class="mobile-a11y-wrap">
+            {{ partial "header/components/a11y.html" (dict "prefix" "mobile-menu-") }}
+          </div>
+        {{ end }}
+      </nav>
+    </div>
+
+    <script>
+      (function () {
+        var toggle = document.getElementById("mobile-menu-toggle");
+        var dialog = document.getElementById("mobile-menu-dialog");
+        if (!toggle || !dialog) return;
+        dialog.addEventListener("click", function (e) {
+          if (e.target.closest("a[href]")) {
+            toggle.checked = false;
+            toggle.dispatchEvent(new Event("change"));
+          }
+        });
+      })();
+    </script>
+  {{ end }}
+</div>
