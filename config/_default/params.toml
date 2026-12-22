@@ -33,7 +33,7 @@ smartTOCHideUnfocusedChildren = false
 
 [article]
     showDate               = true
-    showDateUpdated        = false
+    showDateUpdated        = true
     showAuthor             = true
     showHero               = true
     heroStyle              = "big"

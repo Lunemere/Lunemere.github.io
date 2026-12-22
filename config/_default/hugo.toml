@@ -4,7 +4,11 @@ defaultContentLanguage = "zh-cn"
 hasCJKLanguage         = true
 enableRobotsTXT        = true
 enableEmoji            = true
+enableGitInfo          = true
 summaryLength          = 0
+
+[frontmatter]
+    lastmod = ["lastmod", ":git", "date", "publishDate"]
 
 [pagination]
     pagerSize = 10

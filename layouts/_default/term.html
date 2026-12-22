@@ -9,7 +9,7 @@
       <span class="name-gradient">{{ .Title }}</span>
     </h1>
     <p class="tax-sub">
-      共 {{ len .Pages }} 篇文章{{ with (index .Pages.ByDate.Reverse 0) }} · 最近更新 {{ .Date.Format (site.Params.dateFormat | default "2006-01-02") }}{{ end }}
+      共 {{ len .Pages }} 篇文章{{ with (index .Pages.ByLastmod.Reverse 0) }}{{ $latest := cond (.Lastmod.After .Date) .Lastmod .Date }} · 最近更新 {{ $latest.Format (site.Params.dateFormat | default "2006-01-02") }}{{ end }}
     </p>
   </header>
   {{ with .Content }}<section class="prose dark:prose-invert">{{ . }}</section>{{ end }}

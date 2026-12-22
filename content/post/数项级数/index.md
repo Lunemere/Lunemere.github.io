@@ -1,5 +1,6 @@
 +++
 date = '2026-03-03T19:44:14+08:00'
+lastmod = '2026-03-07T15:08:12+08:00'
 draft = false
 math = true
 title = '数项级数'

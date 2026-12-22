@@ -1,7 +1,8 @@
-{{/* 文章列表：按年分组的时间线。覆盖主题的 list.html（仅 post 栏目） */}}
+{{/* 文章列表：按年分组的时间线，支持按发布时间 / 按更新时间切换。覆盖主题的 list.html（仅 post 栏目） */}}
 {{ define "main" }}
   {{ .Scratch.Set "scope" "list" }}
   {{ $pages := .Pages.ByDate.Reverse }}
+  {{ $dateFmt := site.Params.dateFormat | default "2006-01-02" }}
   {{ $words := 0 }}
   {{ range $pages }}{{ $words = add $words .WordCount }}{{ end }}
   <header class="tax-header">
@@ -13,12 +14,35 @@
   </header>
   {{ with .Content }}<section class="prose dark:prose-invert">{{ . }}</section>{{ end }}
 
-  <section class="timeline">
+  <div class="post-sort-bar" role="group" aria-label="文章排序方式">
+    <button type="button" class="post-sort-btn is-active" data-sort="published" aria-pressed="true">按发布时间</button>
+    <button type="button" class="post-sort-btn" data-sort="updated" aria-pressed="false">按更新时间</button>
+  </div>
+
+  <section class="timeline" id="post-timeline" data-sort="published">
     {{ range $pages.GroupByDate "2006" }}
       <h2 class="timeline-year"><span>{{ .Key }}</span><small>{{ len .Pages }} 篇</small></h2>
       {{ range .Pages }}
         {{ $cats := .Params.categories | default slice }}
-        <article class="timeline-item">
+        {{ $pub := .Date }}
+        {{ $mod := .Lastmod }}
+        {{ if or $mod.IsZero ($mod.Before $pub) }}
+          {{ $mod = $pub }}
+        {{ end }}
+        {{ $pubStr := $pub.Format $dateFmt }}
+        {{ $modStr := $mod.Format $dateFmt }}
+        {{ $hasUpdated := and ($mod.After $pub) (ne $pubStr $modStr) }}
+        <article
+          class="timeline-item"
+          data-pub-ts="{{ $pub.Unix }}"
+          data-mod-ts="{{ $mod.Unix }}"
+          data-pub-year="{{ $pub.Format "2006" }}"
+          data-mod-year="{{ $mod.Format "2006" }}"
+          data-pub-md="{{ $pub.Format "01-02" }}"
+          data-mod-md="{{ $mod.Format "01-02" }}"
+          data-pub-iso="{{ $pub.Format "2006-01-02T15:04:05Z07:00" }}"
+          data-mod-iso="{{ $mod.Format "2006-01-02T15:04:05Z07:00" }}"
+          data-has-updated="{{ cond $hasUpdated "1" "0" }}">
           <span class="timeline-dot" aria-hidden="true"></span>
           <a href="{{ .RelPermalink }}" class="post-row">
             <div class="post-thumb">
@@ -26,12 +50,21 @@
                 {{ $t := .Fill "640x360 Center q85" }}
                 <img class="nozoom" src="{{ $t.RelPermalink }}" alt="" loading="lazy">
               {{ end }}
-              <time class="post-date">{{ .Date.Format "01-02" }}</time>
+              <time class="post-date" datetime="{{ $pub.Format "2006-01-02T15:04:05Z07:00" }}">{{ $pub.Format "01-02" }}</time>
             </div>
             <div class="post-body">
               <h3 class="post-title">{{ .Title }}</h3>
               <p class="post-meta">
-                {{ .Date.Format (site.Params.dateFormat | default "2006-01-02") }} · {{ .WordCount }} 字 · {{ .ReadingTime }} 分钟
+                <time datetime="{{ $pub.Format "2006-01-02T15:04:05Z07:00" }}">{{ $pubStr }}</time>
+                {{- if $hasUpdated }}
+                  <span class="post-updated">
+                    <time datetime="{{ $mod.Format "2006-01-02T15:04:05Z07:00" }}">更新于 {{ $modStr }}</time>
+                  </span>
+                {{- end }}
+                <span class="post-meta-sep" aria-hidden="true">·</span>
+                <span>{{ .WordCount }} 字</span>
+                <span class="post-meta-sep" aria-hidden="true">·</span>
+                <span>{{ .ReadingTime }} 分钟</span>
               </p>
               {{ with .Summary | plainify | htmlUnescape }}
                 <p class="post-summary">{{ . | truncate 110 }}</p>
@@ -46,4 +79,81 @@
       {{ end }}
     {{ end }}
   </section>
+
+  <script>
+    (function () {
+      var timeline = document.getElementById("post-timeline");
+      var buttons = document.querySelectorAll(".post-sort-btn");
+      if (!timeline || !buttons.length) return;
+      var items = Array.prototype.slice.call(timeline.querySelectorAll(".timeline-item"));
+      if (!items.length) return;
+
+      function applySort(mode) {
+        var isUpdated = mode === "updated";
+        timeline.dataset.sort = mode;
+
+        buttons.forEach(function (btn) {
+          var active = btn.dataset.sort === mode;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        var sorted = items.slice().sort(function (a, b) {
+          var aMain = Number(isUpdated ? a.dataset.modTs : a.dataset.pubTs);
+          var bMain = Number(isUpdated ? b.dataset.modTs : b.dataset.pubTs);
+          if (bMain !== aMain) return bMain - aMain;
+          var aTie = Number(isUpdated ? a.dataset.pubTs : a.dataset.modTs);
+          var bTie = Number(isUpdated ? b.dataset.pubTs : b.dataset.modTs);
+          return bTie - aTie;
+        });
+
+        var groups = [];
+        var groupMap = Object.create(null);
+        sorted.forEach(function (item) {
+          var year = isUpdated ? item.dataset.modYear : item.dataset.pubYear;
+          if (!groupMap[year]) {
+            groupMap[year] = { year: year, items: [] };
+            groups.push(groupMap[year]);
+          }
+          groupMap[year].items.push(item);
+
+          var badge = item.querySelector(".post-date");
+          if (badge) {
+            var hasUpd = item.dataset.hasUpdated === "1";
+            badge.textContent = isUpdated && hasUpd ? "更 " + item.dataset.modMd : (isUpdated ? item.dataset.modMd : item.dataset.pubMd);
+            badge.setAttribute("datetime", isUpdated ? item.dataset.modIso : item.dataset.pubIso);
+            badge.classList.toggle("is-updated-badge", isUpdated && hasUpd);
+          }
+
+          var row = item.querySelector(".post-row");
+          if (row) row.classList.add("in-view");
+        });
+
+        var frag = document.createDocumentFragment();
+        groups.forEach(function (g) {
+          var h2 = document.createElement("h2");
+          h2.className = "timeline-year";
+          var span = document.createElement("span");
+          span.textContent = g.year;
+          var small = document.createElement("small");
+          small.textContent = g.items.length + " 篇";
+          h2.appendChild(span);
+          h2.appendChild(small);
+          frag.appendChild(h2);
+          g.items.forEach(function (item) { frag.appendChild(item); });
+        });
+
+        timeline.innerHTML = "";
+        timeline.appendChild(frag);
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var mode = btn.dataset.sort;
+          if (timeline.dataset.sort === mode) return;
+          applySort(mode);
+        });
+      });
+    })();
+  </script>
 {{ end }}
